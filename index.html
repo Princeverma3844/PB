@@ -977,8 +977,9 @@
   </div>
 
   <script>
-    // FormSubmit email endpoint configured using your secure FormSubmit token
-    const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/35caf986aa923858386ba43cf2b7de3f';
+    // Web3Forms endpoint (free, no activation link needed!)
+    // Get your free Access Key at https://web3forms.com using princev3844@gmail.com
+    const WEB3FORMS_ACCESS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY';
     let selectedForgivenessLevel = 'Not selected yet';
     let hasForgiven = false;
 
@@ -986,10 +987,10 @@
       const statusEl = document.getElementById('email-status');
       const noteValue = customMessage || (document.getElementById('bhavna-note')?.value.trim() || 'No note added');
 
-      // Graceful feedback if placeholder email hasn't been replaced yet
-      if (FORMSUBMIT_ENDPOINT.includes('YOUR_EMAIL@gmail.com')) {
+      // Graceful feedback if Access Key hasn't been added yet
+      if (WEB3FORMS_ACCESS_KEY === 'YOUR_WEB3FORMS_ACCESS_KEY') {
         if (statusEl && triggerAction === 'Final Response Submitted') {
-          statusEl.textContent = 'Demo mode: Replace YOUR_EMAIL@gmail.com in index.html to receive real emails! 💌';
+          statusEl.textContent = 'Demo mode: Paste your free Web3Forms Access Key in index.html to receive real emails! 💌';
           statusEl.className = 'text-xs sm:text-sm font-semibold mt-3 text-[#d4a359] text-center sm:text-left';
           statusEl.classList.remove('hidden');
         }
@@ -997,15 +998,16 @@
       }
 
       try {
-        const res = await fetch(FORMSUBMIT_ENDPOINT, {
+        const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Accept: 'application/json'
           },
           body: JSON.stringify({
-            _subject: `Bhavna responded! (${selectedForgivenessLevel})`,
-            name: 'Bhavna (cutiee phiii)',
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject: `Bhavna responded! (${selectedForgivenessLevel})`,
+            from_name: 'Bhavna (cutiee phiii)',
             action: triggerAction,
             forgiven: hasForgiven ? 'Yes!' : 'Not clicked yes yet',
             forgiveness_level: selectedForgivenessLevel,
@@ -1013,8 +1015,10 @@
           })
         });
 
+        const data = await res.json();
+
         if (statusEl && triggerAction === 'Final Response Submitted') {
-          if (res.ok) {
+          if (res.ok && data.success) {
             statusEl.textContent = 'Sent to Prince! Thank you, cutiee phiii 💌✨';
             statusEl.className = 'text-xs sm:text-sm font-semibold mt-3 text-[#2f855a] text-center sm:text-left';
           } else {
