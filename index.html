@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I'm Really Sorry 💌</title>
+
+  <!-- Google Fonts: Playfair Display for headings & Quicksand for body text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Custom Color Palette & Typography */
+    :root {
+      --bg-cream: #fff7f4;
+      --blush-soft: #ffe4e8;
+      --rose-warm: #e87a90;
+      --rose-deep: #c94f68;
+      --gold-accent: #d4a359;
+      --text-main: #4a3538;
+      --text-muted: #7d6166;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(160deg, #fff9f6 0%, #ffeef1 50%, #fce8ec 100%);
+      color: var(--text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-serif-title {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Fullscreen Background Canvas for Hearts & Sparkles */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Celebration Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Glass / Cream Card Styling */
+    .romantic-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(232, 122, 144, 0.25);
+      box-shadow: 0 18px 45px rgba(201, 79, 104, 0.12), 0 4px 12px rgba(212, 163, 89, 0.08);
+    }
+
+    /* Envelope Animation */
+    .envelope-wrapper {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .envelope {
+      position: relative;
+      width: 280px;
+      height: 185px;
+      background: #f9d5dc;
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 15px 35px rgba(201, 79, 104, 0.2);
+      transition: transform 0.5s ease;
+    }
+
+    .envelope:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 140px solid transparent;
+      border-right: 140px solid transparent;
+      border-top: 105px solid #f2b8c4;
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 140px solid #fce3e8;
+      border-right: 140px solid #fad7de;
+      border-bottom: 95px solid #f7ccd5;
+      border-radius: 0 0 16px 16px;
+      z-index: 3;
+    }
+
+    .envelope-letter {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 12px;
+      height: 150px;
+      background: #fffdfb;
+      border: 1px solid #f0d7dc;
+      border-radius: 12px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .envelope.open .envelope-letter {
+      transform: translateY(-78px);
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      background: radial-gradient(circle at 30% 30%, #f06d88, #c94f68);
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 4px 12px rgba(201, 79, 104, 0.4);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .envelope.open .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+    }
+
+    /* 3D Flip Cards */
+    .flip-card {
+      perspective: 1000px;
+      height: 185px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .flip-card-front {
+      background: linear-gradient(145deg, #ffffff, #fff0f3);
+      border: 1px solid rgba(232, 122, 144, 0.3);
+      box-shadow: 0 8px 24px rgba(201, 79, 104, 0.1);
+    }
+
+    .flip-card-back {
+      background: linear-gradient(145deg, #f48da2, #e0657f);
+      color: #ffffff;
+      transform: rotateY(180deg);
+      box-shadow: 0 10px 26px rgba(201, 79, 104, 0.25);
+    }
+
+    /* Smooth Reveal Animations */
+    .fade-in-up {
+      animation: fadeInUp 0.8s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .float-anim {
+      animation: gentleFloat 3.5s ease-in-out infinite;
+    }
+
+    /* Forgiveness Button Styling */
+    .btn-primary {
+      background: linear-gradient(135deg, #ef7c93, #d14d69);
+      color: white;
+      box-shadow: 0 10px 24px rgba(209, 77, 105, 0.35);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 14px 30px rgba(209, 77, 105, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text-muted);
+      border: 1.5px solid #ecc6ce;
+      transition: all 0.25s ease;
+    }
+
+    /* Coupon Card Styling */
+    .coupon-card {
+      position: relative;
+      border: 2px dashed rgba(212, 163, 89, 0.55);
+      background: #fffcf8;
+      transition: transform 0.25s ease, background 0.25s ease, opacity 0.25s ease;
+    }
+
+    .coupon-card:hover:not(.claimed) {
+      transform: translateY(-4px);
+      border-color: var(--rose-warm);
+    }
+
+    .coupon-card.claimed {
+      background: #fdf2f4;
+      border-color: var(--rose-warm);
+      border-style: solid;
+    }
+
+    .gold-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 163, 89, 0.6), transparent);
+    }
+
+    /* =========================================================
+       FLYING "NO" BUTTON & EMOJI TRAIL ANIMATIONS
+       ========================================================= */
+    #no-btn.flying {
+      position: fixed !important;
+      z-index: 60;
+      transition: left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  top 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 10px 25px rgba(201, 79, 104, 0.25);
+    }
+
+    .emoji-trail {
+      position: fixed;
+      pointer-events: none;
+      z-index: 55;
+      font-size: 1.25rem;
+      animation: trailFade 0.9s ease-out forwards;
+    }
+
+    @keyframes trailFade {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.7) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -140%) scale(1.35) rotate(25deg);
+      }
+    }
+
+    /* =========================================================
+       ANIMATED HUG SCENE (TWO CUTE BEARS + GLOW + RISING HEARTS)
+       ========================================================= */
+    .hug-stage {
+      position: relative;
+      width: 260px;
+      height: 200px;
+      margin: 0 auto 1.5rem auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hug-aura {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 141, 162, 0.45) 0%, rgba(255, 228, 232, 0.2) 50%, transparent 75%);
+      animation: auraPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    .hug-group {
+      position: relative;
+      z-index: 2;
+      transform-origin: bottom center;
+    }
+
+    .hug-stage.is-hugging .hug-group {
+      animation: hugRock 2.6s ease-in-out infinite;
+    }
+
+    @keyframes hugRock {
+      0%, 100% { transform: rotate(-2deg) scale(1); }
+      50% { transform: rotate(2deg) scale(1.03); }
+    }
+
+    .bear-left {
+      transform-origin: 95px 140px;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bear-right {
+      transform-origin: 165px 140px;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hug-stage.is-hugging .bear-left {
+      animation: bearLeftSqueeze 2.6s ease-in-out infinite;
+    }
+
+    .hug-stage.is-hugging .bear-right {
+      animation: bearRightSqueeze 2.6s ease-in-out infinite;
+    }
+
+    @keyframes bearLeftSqueeze {
+      0% { transform: translateX(-22px) rotate(-6deg); }
+      22%, 78% { transform: translateX(6px) rotate(6deg); }
+      100% { transform: translateX(4px) rotate(5deg); }
+    }
+
+    @keyframes bearRightSqueeze {
+      0% { transform: translateX(22px) rotate(6deg); }
+      22%, 78% { transform: translateX(-6px) rotate(-6deg); }
+      100% { transform: translateX(-4px) rotate(-5deg); }
+    }
+
+    .hug-center-heart {
+      transform-origin: 130px 58px;
+      animation: centerHeartBeat 1.2s ease-in-out infinite;
+    }
+
+    @keyframes centerHeartBeat {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.22); }
+      35% { transform: scale(1.04); }
+      52% { transform: scale(1.18); }
+    }
+
+    .hug-float-heart {
+      position: absolute;
+      font-size: 1.3rem;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 4;
+      animation: floatUpHeart 2.4s ease-out forwards;
+    }
+
+    @keyframes floatUpHeart {
+      0% {
+        opacity: 0;
+        transform: translateY(15px) scale(0.5);
+      }
+      20% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-95px) translateX(var(--drift-x, 15px)) scale(1.25);
+      }
+    }
+
+    /* =========================================================
+       HIDDEN MEMORY CARDS & POPUP LIGHTBOX ANIMATION
+       ========================================================= */
+    .memory-card {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+
+    .memory-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 14px 30px rgba(201, 79, 104, 0.2);
+    }
+
+    .memory-card:active {
+      transform: scale(0.97);
+    }
+
+    .memory-card .memory-cover {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .memory-card.revealed .memory-cover {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.08);
+    }
+
+    .memory-card .memory-thumb {
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .memory-card.revealed .memory-thumb {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .memory-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 36, 40, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .memory-modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .memory-modal-content {
+      background: #fffdfb;
+      border: 2px solid rgba(232, 122, 144, 0.4);
+      border-radius: 24px;
+      padding: 1rem 1rem 1.25rem;
+      max-width: min(92vw, 720px);
+      max-height: 92vh;
+      width: 100%;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+      transform: scale(0.65) translateY(30px);
+      opacity: 0;
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .memory-modal-overlay.active .memory-modal-content {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .memory-modal-img {
+      width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      border-radius: 16px;
+      background: #fff5f7;
+    }
+  </style>
+</head>
+<body class="relative">
+  <!-- Background Floating Hearts & Sparkles Canvas -->
+  <canvas id="bg-canvas"></canvas>
+  <!-- Confetti Burst Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+
+    <!-- =========================================================
+         SECTION 1: HERO / OPENING ENVELOPE SCREEN
+         ========================================================= -->
+    <section id="hero-section" class="min-h-[82vh] flex flex-col items-center justify-center text-center fade-in-up">
+      <p class="text-xs sm:text-sm uppercase tracking-[0.22em] text-[#c94f68] font-semibold mb-3">
+        A special delivery for you
+      </p>
+
+      <!-- ✨ CUSTOMIZE: Change her name or nickname below -->
+      <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-[#4a3538] leading-tight mb-4">
+        Hey, <span class="text-[#d14d69] italic">cutiee phiii</span>
+      </h1>
+
+      <p class="text-base sm:text-lg text-[#7d6166] max-w-md mb-10">
+        I made a tiny corner of the internet just to say how truly sorry I am, Bhavna. Will you open this for me?
+      </p>
+
+      <!-- Interactive Animated Envelope -->
+      <div class="envelope-wrapper float-anim mb-10" id="envelope-trigger" role="button" aria-label="Open apology letter">
+        <div class="envelope" id="envelope">
+          <div class="envelope-flap"></div>
+          <div class="wax-seal">❤️</div>
+          <div class="envelope-letter">
+            <span class="text-2xl mb-1">🥺</span>
+            <p class="font-serif-title text-sm font-semibold text-[#c94f68]">I'm so sorry...</p>
+            <p class="text-[11px] text-[#7d6166] mt-0.5">Read me inside</p>
+          </div>
+          <div class="envelope-pocket"></div>
+        </div>
+      </div>
+
+      <button
+        id="open-btn"
+        class="btn-primary px-8 py-4 rounded-full text-base sm:text-lg font-semibold flex items-center gap-2 cursor-pointer"
+      >
+        <span>Open this, please? 💌</span>
+      </button>
+    </section>
+
+    <!-- =========================================================
+         MAIN APOLOGY CONTENT (Revealed after opening envelope)
+         ========================================================= -->
+    <div id="apology-content" class="hidden space-y-16 sm:space-y-20">
+
+      <!-- =========================================================
+           SECTION 2: SINCERE APOLOGY LETTER
+           ✨ CUSTOMIZE: Edit the name, apology details, and sign-off below
+           ========================================================= -->
+      <section class="romantic-card rounded-3xl p-7 sm:p-12 fade-in-up relative overflow-hidden">
+        <div class="flex items-center justify-between mb-6">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[#d4a359]">
+            <span>✦</span> From my heart <span>✦</span>
+          </span>
+          <span class="text-2xl">🌹</span>
+        </div>
+
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#4a3538] mb-6">
+          Dearest <span class="text-[#d14d69] italic">Bhavna</span>,
+        </h2>
+
+        <div class="space-y-4 text-[#5e4549] text-base sm:text-lg leading-relaxed font-medium">
+          <p>
+            I know what I said was wrong, cutiee phiii, and I’m genuinely sorry for upsetting you.
+          </p>
+        </div>
+
+        <div class="gold-divider my-8"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-sm text-[#7d6166]">Hoping for your smile,</p>
+            <!-- ✨ CUSTOMIZE: Your name -->
+            <p class="font-serif-title text-2xl sm:text-3xl text-[#c94f68] italic mt-1">
+              Prince 💫
+            </p>
+          </div>
+          <p class="text-xs sm:text-sm text-[#9c7d82] italic">
+            Scroll down for a little shayari &amp; surprises ↓
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 2B: SHAYARI
+           ========================================================= -->
+      <section class="romantic-card rounded-3xl p-7 sm:p-10 text-center fade-in-up border border-[#f2c6cf] bg-gradient-to-br from-[#fffdf9] via-[#fff5f7] to-[#fff0f3]">
+        <p class="text-xs uppercase tracking-[0.22em] text-[#d4a359] font-semibold mb-3">
+          ✦ From My Heart ✦
+        </p>
+        <blockquote class="font-serif-title text-xl sm:text-2xl italic text-[#4a3538] leading-relaxed max-w-2xl mx-auto">
+          Khata jo hui humse uski maafi maangte hain,<br />
+          Dil dukhaya ho agar toh uski har saza maangte hain,<br />
+          Aapki khamoshi humse sahi nahi jaati,<br />
+          Bas ek baar muskura kar maaf kar do, yahi dua maangte hain.
+        </blockquote>
+        <p class="text-xs sm:text-sm text-[#7d6166] italic mt-4">
+          Because one smile from you makes everything right again, cutiee phiii ✨
+        </p>
+      </section>
+
+      <!-- =========================================================
+           SECTION 3: OUR MEMORIES PHOTO CARD
+           ✨ CUSTOMIZE: Replace photo1.jpg, photo2.jpg, photo3.jpg, photo4.jpg
+              with your real photo filenames (place them in the same folder as index.html)
+           ========================================================= -->
+      <section class="fade-in-up">
+        <div class="romantic-card rounded-3xl p-7 sm:p-10 text-center">
+          <p class="text-xs uppercase tracking-[0.2em] text-[#d4a359] font-semibold mb-2">✦ Captured Moments ✦</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-[#4a3538] mb-2">
+            Our Memories 📸
+          </h2>
+          <p class="text-sm sm:text-base text-[#7d6166] mb-8">
+            Tap any mystery card below to pop open a memory, cutiee phiii ✨
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <!-- Memory 1 (Hidden behind emojis until clicked) -->
+            <button
+              type="button"
+              class="memory-card bg-gradient-to-br from-[#fff5f7] to-[#ffe4e8] rounded-2xl shadow-md border-2 border-dashed border-[#f0b4c1] h-52 flex flex-col items-center justify-center text-center"
+              data-src="First_Date.jpeg"
+              data-fallback="https://placehold.co/800x600/ffe4e8/c94f68?text=First_Date.jpeg"
+              data-caption="First Date ✨"
+            >
+              <img
+                src="First_Date.jpeg"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x600/ffe4e8/c94f68?text=First_Date.jpeg';"
+                alt="First Date"
+                class="memory-thumb absolute inset-0 w-full h-full object-cover"
+              />
+              <div class="memory-cover relative z-10 p-6 flex flex-col items-center justify-center">
+                <span class="text-5xl mb-3 float-anim">✨💖✨</span>
+                <span class="font-serif-title text-lg font-bold text-[#c94f68]">First Date</span>
+                <span class="text-xs text-[#7d6166] font-medium mt-1">Tap to open photo 👀</span>
+              </div>
+            </button>
+
+            <!-- Memory 2 (Hidden behind emojis until clicked) -->
+            <button
+              type="button"
+              class="memory-card bg-gradient-to-br from-[#fff7f4] to-[#ffe8ec] rounded-2xl shadow-md border-2 border-dashed border-[#f0b4c1] h-52 flex flex-col items-center justify-center text-center"
+              data-src="Lunch_Date.jpeg"
+              data-fallback="https://placehold.co/800x600/fff0f3/c94f68?text=Lunch_Date.jpeg"
+              data-caption="Lunch Date 💗"
+            >
+              <img
+                src="Lunch_Date.jpeg"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x600/fff0f3/c94f68?text=Lunch_Date.jpeg';"
+                alt="Lunch Date"
+                class="memory-thumb absolute inset-0 w-full h-full object-cover"
+              />
+              <div class="memory-cover relative z-10 p-6 flex flex-col items-center justify-center">
+                <span class="text-5xl mb-3 float-anim" style="animation-delay: 0.4s;">🍽️💗🥰</span>
+                <span class="font-serif-title text-lg font-bold text-[#c94f68]">Lunch Date</span>
+                <span class="text-xs text-[#7d6166] font-medium mt-1">Tap to open photo 👀</span>
+              </div>
+            </button>
+
+            <!-- Memory 3 (Hidden behind emojis until clicked) -->
+            <button
+              type="button"
+              class="memory-card bg-gradient-to-br from-[#fff0f3] to-[#fce1e7] rounded-2xl shadow-md border-2 border-dashed border-[#f0b4c1] h-52 flex flex-col items-center justify-center text-center"
+              data-src="This_Cuteness.jpeg"
+              data-fallback="https://placehold.co/800x600/ffeef1/c94f68?text=This_Cuteness.jpeg"
+              data-caption="This Cuteness 🌸"
+            >
+              <img
+                src="This_Cuteness.jpeg"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x600/ffeef1/c94f68?text=This_Cuteness.jpeg';"
+                alt="This Cuteness"
+                class="memory-thumb absolute inset-0 w-full h-full object-cover"
+              />
+              <div class="memory-cover relative z-10 p-6 flex flex-col items-center justify-center">
+                <span class="text-5xl mb-3 float-anim" style="animation-delay: 0.8s;">🌸🎳💫</span>
+                <span class="font-serif-title text-lg font-bold text-[#c94f68]">This Cuteness</span>
+                <span class="text-xs text-[#7d6166] font-medium mt-1">Tap to open photo 👀</span>
+              </div>
+            </button>
+
+            <!-- Memory 4 (Hidden behind emojis until clicked) -->
+            <button
+              type="button"
+              class="memory-card bg-gradient-to-br from-[#fffaf5] to-[#ffe6ec] rounded-2xl shadow-md border-2 border-dashed border-[#f0b4c1] h-52 flex flex-col items-center justify-center text-center"
+              data-src="This_smile.jpeg"
+              data-fallback="https://placehold.co/800x600/fce8ec/c94f68?text=This_smile.jpeg"
+              data-caption="This Smile 💫"
+            >
+              <img
+                src="This_smile.jpeg"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x600/fce8ec/c94f68?text=This_smile.jpeg';"
+                alt="This Smile"
+                class="memory-thumb absolute inset-0 w-full h-full object-cover"
+              />
+              <div class="memory-cover relative z-10 p-6 flex flex-col items-center justify-center">
+                <span class="text-5xl mb-3 float-anim" style="animation-delay: 1.2s;">😊💕✨</span>
+                <span class="font-serif-title text-lg font-bold text-[#c94f68]">This Smile</span>
+                <span class="text-xs text-[#7d6166] font-medium mt-1">Tap to open photo 👀</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 4: PLAYFUL FORGIVENESS PROMPT
+           ========================================================= -->
+      <section id="forgiveness-section" class="romantic-card rounded-3xl p-8 sm:p-12 text-center fade-in-up">
+        <span class="text-5xl block mb-4 float-anim">🥺</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#4a3538] mb-3">
+          Will you forgive me?
+        </h2>
+        <p id="plead-subtitle" class="text-base sm:text-lg text-[#7d6166] mb-8 min-h-[28px]">
+          I promise to make it up to you on our dinner date!
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 min-h-[80px] relative" id="button-arena">
+          <button
+            id="yes-btn"
+            class="btn-primary px-8 py-4 rounded-full text-base sm:text-lg font-bold cursor-pointer z-10"
+          >
+            Yes, I forgive you! ✨
+          </button>
+
+          <button
+            id="no-btn"
+            class="btn-secondary px-6 py-3.5 rounded-full text-sm sm:text-base font-semibold cursor-pointer relative"
+          >
+            Nope 😜
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 5: FORGIVEN CELEBRATION & COUPONS (Hidden initially)
+           ========================================================= -->
+      <section id="celebration-section" class="hidden space-y-10 fade-in-up">
+        <div class="romantic-card rounded-3xl p-8 sm:p-12 text-center border-2 border-[#f3b6c3]">
+          <!-- Adorable Animated SVG Hug Scene -->
+          <div class="hug-stage" id="hug-stage" aria-label="Two cute bears hugging tightly">
+            <div class="hug-aura"></div>
+            <svg class="hug-group w-full h-full overflow-visible" viewBox="0 0 260 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Pulsing Center Heart Above Them -->
+              <g class="hug-center-heart">
+                <path d="M130 66 C130 66 108 50 108 35 C108 26 115 20 123 20 C127 20 130 23 130 27 C130 23 133 20 137 20 C145 20 152 26 152 35 C152 50 130 66 130 66 Z" fill="#e84f6e" />
+                <path d="M118 32 C118 29 120 27 123 27" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7" />
+              </g>
+
+              <!-- Left Cute Bear (Warm Honey Brown) -->
+              <g class="bear-left">
+                <!-- Ears -->
+                <circle cx="72" cy="78" r="13" fill="#c98e63" />
+                <circle cx="72" cy="78" r="7" fill="#f3c6a8" />
+                <circle cx="110" cy="78" r="13" fill="#c98e63" />
+                <circle cx="110" cy="78" r="7" fill="#f3c6a8" />
+                <!-- Body -->
+                <ellipse cx="94" cy="145" rx="34" ry="36" fill="#c98e63" />
+                <ellipse cx="98" cy="148" rx="18" ry="20" fill="#f3c6a8" opacity="0.7" />
+                <!-- Head -->
+                <circle cx="94" cy="98" r="30" fill="#c98e63" />
+                <!-- Blush -->
+                <ellipse cx="79" cy="105" rx="6" ry="3.5" fill="#f48da2" opacity="0.75" />
+                <ellipse cx="110" cy="105" rx="6" ry="3.5" fill="#f48da2" opacity="0.75" />
+                <!-- Happy Closed Eyes -->
+                <path d="M80 96 Q85 90 90 96" stroke="#4a3538" stroke-width="2.8" stroke-linecap="round" fill="none" />
+                <path d="M100 96 Q105 90 110 96" stroke="#4a3538" stroke-width="2.8" stroke-linecap="round" fill="none" />
+                <!-- Snout & Smile -->
+                <ellipse cx="96" cy="106" rx="10" ry="7.5" fill="#f9dcc6" />
+                <ellipse cx="96" cy="103" rx="3.5" ry="2.5" fill="#4a3538" />
+                <path d="M92 108 Q96 112 100 108" stroke="#4a3538" stroke-width="1.8" stroke-linecap="round" fill="none" />
+                <!-- Hugging Arm wrapping around right bear -->
+                <path d="M116 130 C138 124 150 132 146 144 C142 153 126 150 114 144 Z" fill="#b87d52" />
+              </g>
+
+              <!-- Right Cute Bear (Soft Cream White) -->
+              <g class="bear-right">
+                <!-- Ears -->
+                <circle cx="150" cy="78" r="13" fill="#fff3eb" stroke="#e8cfc1" stroke-width="2" />
+                <circle cx="150" cy="78" r="7" fill="#f7c4cf" />
+                <circle cx="188" cy="78" r="13" fill="#fff3eb" stroke="#e8cfc1" stroke-width="2" />
+                <circle cx="188" cy="78" r="7" fill="#f7c4cf" />
+                <!-- Body -->
+                <ellipse cx="166" cy="145" rx="34" ry="36" fill="#fff3eb" stroke="#e8cfc1" stroke-width="2" />
+                <!-- Head -->
+                <circle cx="166" cy="98" r="30" fill="#fff3eb" stroke="#e8cfc1" stroke-width="2" />
+                <!-- Blush -->
+                <ellipse cx="150" cy="105" rx="6" ry="3.5" fill="#f48da2" opacity="0.8" />
+                <ellipse cx="181" cy="105" rx="6" ry="3.5" fill="#f48da2" opacity="0.8" />
+                <!-- Happy Closed Eyes -->
+                <path d="M150 96 Q155 90 160 96" stroke="#4a3538" stroke-width="2.8" stroke-linecap="round" fill="none" />
+                <path d="M170 96 Q175 90 180 96" stroke="#4a3538" stroke-width="2.8" stroke-linecap="round" fill="none" />
+                <!-- Snout & Smile -->
+                <ellipse cx="164" cy="106" rx="10" ry="7.5" fill="#ffffff" />
+                <ellipse cx="164" cy="103" rx="3.5" ry="2.5" fill="#4a3538" />
+                <path d="M160 108 Q164 112 168 108" stroke="#4a3538" stroke-width="1.8" stroke-linecap="round" fill="none" />
+                <!-- Hugging Arm wrapping around left bear -->
+                <path d="M144 134 C122 126 110 135 114 147 C118 156 134 152 146 146 Z" fill="#f5e1d5" stroke="#e2c3b3" stroke-width="1.5" />
+              </g>
+            </svg>
+          </div>
+
+          <h2 class="text-3xl sm:text-5xl font-bold text-[#d14d69] mb-4">
+            Yay! Thank You, cutiee phiii!
+          </h2>
+          <p class="text-base sm:text-lg text-[#5e4549] max-w-lg mx-auto mb-6">
+            You just made my whole day, Bhavna. I can’t wait to make up for it on our dinner date—good vibes, great food, and zero silly mistakes!
+          </p>
+
+          <!-- Highlighted Instant Coupon -->
+          <div class="inline-block bg-gradient-to-r from-[#fff0f3] to-[#fff7ed] border-2 border-dashed border-[#d4a359] rounded-2xl px-6 py-4 mb-6">
+            <p class="text-xs uppercase tracking-widest text-[#d4a359] font-bold">Dinner Date Upgrade</p>
+            <p class="font-serif-title text-xl sm:text-2xl font-bold text-[#4a3538] mt-1">
+              1 Giant Hug + Dinner Date On Me 🍝✨
+            </p>
+          </div>
+
+          <!-- Action Buttons: Send Virtual Hug & Replay Confetti -->
+          <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
+            <button
+              id="virtual-hug-btn"
+              class="btn-primary px-6 py-3 rounded-full text-sm sm:text-base font-bold cursor-pointer"
+            >
+              Send a Virtual Hug 🤗
+            </button>
+            <button
+              id="replay-confetti-btn"
+              class="btn-secondary px-6 py-3 rounded-full text-sm sm:text-base font-semibold cursor-pointer"
+            >
+              Replay Confetti 🎉
+            </button>
+          </div>
+        </div>
+
+        <!-- Levels of Forgiveness Grid -->
+        <div class="text-center">
+          <p class="text-xs uppercase tracking-[0.2em] text-[#d4a359] font-semibold mb-2">
+            Pick Your Verdict
+          </p>
+          <h3 class="text-2xl sm:text-3xl font-bold text-[#4a3538] mb-2">
+            Levels of Forgiveness 💫
+          </h3>
+          <p class="text-sm text-[#7d6166] mb-8">
+            Tap the level you're granting me today (and feel free to leave a note below!).
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Level 1 -->
+            <div class="coupon-card rounded-2xl p-6 cursor-pointer text-center" data-level="Level 1: Just an &quot;It's ok&quot;">
+              <span class="text-4xl block mb-3">🙂</span>
+              <h4 class="font-serif-title text-lg font-bold text-[#4a3538]">Level 1</h4>
+              <p class="text-xs sm:text-sm text-[#7d6166] mt-1 mb-4">
+                Just a &ldquo;It's ok&rdquo;
+              </p>
+              <span class="coupon-badge inline-block px-4 py-1.5 rounded-full text-xs font-bold bg-[#ffe4e8] text-[#c94f68]">
+                Select Level
+              </span>
+            </div>
+
+            <!-- Level 2 -->
+            <div class="coupon-card rounded-2xl p-6 cursor-pointer text-center" data-level="Level 2: 75° tilted head with left eye aankh 😉">
+              <span class="text-4xl block mb-3">😉</span>
+              <h4 class="font-serif-title text-lg font-bold text-[#4a3538]">Level 2</h4>
+              <p class="text-xs sm:text-sm text-[#7d6166] mt-1 mb-4">
+                75&deg; tilted head with left eye aankh
+              </p>
+              <span class="coupon-badge inline-block px-4 py-1.5 rounded-full text-xs font-bold bg-[#ffe4e8] text-[#c94f68]">
+                Select Level
+              </span>
+            </div>
+
+            <!-- Level 3 -->
+            <div class="coupon-card rounded-2xl p-6 cursor-pointer text-center" data-level="Level 3: Additional flying kiss 😘">
+              <span class="text-4xl block mb-3">😘</span>
+              <h4 class="font-serif-title text-lg font-bold text-[#4a3538]">Level 3</h4>
+              <p class="text-xs sm:text-sm text-[#7d6166] mt-1 mb-4">
+                Additional flying kiss
+              </p>
+              <span class="coupon-badge inline-block px-4 py-1.5 rounded-full text-xs font-bold bg-[#ffe4e8] text-[#c94f68]">
+                Select Level
+              </span>
+            </div>
+
+            <!-- Level 4 -->
+            <div class="coupon-card rounded-2xl p-6 cursor-pointer text-center" data-level="Level 4: A cutee selfiee with all three above! 🥰">
+              <span class="text-4xl block mb-3">🥰</span>
+              <h4 class="font-serif-title text-lg font-bold text-[#4a3538]">Level 4</h4>
+              <p class="text-xs sm:text-sm text-[#7d6166] mt-1 mb-4">
+                Above all: a cutee selfiee with all three above!
+              </p>
+              <span class="coupon-badge inline-block px-4 py-1.5 rounded-full text-xs font-bold bg-[#ffe4e8] text-[#c94f68]">
+                Select Level
+              </span>
+            </div>
+          </div>
+          <!-- Required Note & Email Response Box -->
+          <div class="romantic-card rounded-3xl p-6 sm:p-8 mt-8 max-w-xl mx-auto text-left">
+            <label for="bhavna-note" class="block font-serif-title text-lg font-bold text-[#4a3538] mb-2">
+              Leave a quick note for Prince <span class="text-[#d14d69]">*</span> 💌
+            </label>
+            <textarea
+              id="bhavna-note"
+              rows="3"
+              required
+              placeholder="Write anything... like when we're going for that dinner date 😉"
+              class="w-full rounded-2xl border border-[#ecc6ce] bg-white/90 px-4 py-3 text-sm sm:text-base text-[#4a3538] focus:outline-none focus:ring-2 focus:ring-[#e87a90] resize-none mb-4"
+            ></textarea>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p id="selected-level-text" class="text-xs sm:text-sm text-[#7d6166] font-medium">
+                Selected: <span class="text-[#c94f68] font-bold">None yet</span>
+              </p>
+              <button
+                id="send-response-btn"
+                class="btn-primary px-6 py-3 rounded-full text-sm sm:text-base font-bold cursor-pointer whitespace-nowrap"
+              >
+                Send to Prince 💌
+              </button>
+            </div>
+            <p id="email-status" class="text-xs sm:text-sm font-semibold mt-3 hidden text-center sm:text-left"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subtle Footer -->
+      <footer class="text-center text-xs text-[#9c7d82] pt-6 pb-8">
+        Made with ✨ and a lot of hope for your smile, Bhavna.
+      </footer>
+    </div>
+  </main>
+
+  <!-- Full-Image Memory Popup Modal (Lightbox) -->
+  <div id="memory-modal" class="memory-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="memory-modal-caption">
+    <div class="memory-modal-content">
+      <button
+        id="memory-modal-close"
+        type="button"
+        aria-label="Close photo"
+        class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-[#d14d69] text-white font-bold text-lg shadow-lg flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
+      >
+        ✕
+      </button>
+      <img id="memory-modal-img" src="" alt="Memory" class="memory-modal-img" />
+      <p id="memory-modal-caption" class="font-serif-title text-lg sm:text-xl font-bold text-[#c94f68] mt-3 text-center"></p>
+    </div>
+  </div>
+
+  <script>
+    // FormSubmit email endpoint configured using your secure FormSubmit token
+    const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/35caf986aa923858386ba43cf2b7de3f';
+    let selectedForgivenessLevel = 'Not selected yet';
+    let hasForgiven = false;
+
+    async function sendEmailNotification(triggerAction, customMessage = '') {
+      const statusEl = document.getElementById('email-status');
+      const noteValue = customMessage || (document.getElementById('bhavna-note')?.value.trim() || 'No note added');
+
+      // Graceful feedback if placeholder email hasn't been replaced yet
+      if (FORMSUBMIT_ENDPOINT.includes('YOUR_EMAIL@gmail.com')) {
+        if (statusEl && triggerAction === 'Final Response Submitted') {
+          statusEl.textContent = 'Demo mode: Replace YOUR_EMAIL@gmail.com in index.html to receive real emails! 💌';
+          statusEl.className = 'text-xs sm:text-sm font-semibold mt-3 text-[#d4a359] text-center sm:text-left';
+          statusEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch(FORMSUBMIT_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            _subject: `Bhavna responded! (${selectedForgivenessLevel})`,
+            name: 'Bhavna (cutiee phiii)',
+            action: triggerAction,
+            forgiven: hasForgiven ? 'Yes!' : 'Not clicked yes yet',
+            forgiveness_level: selectedForgivenessLevel,
+            message: `Selected Level: ${selectedForgivenessLevel}\n\nNote from Bhavna: ${noteValue}`
+          })
+        });
+
+        if (statusEl && triggerAction === 'Final Response Submitted') {
+          if (res.ok) {
+            statusEl.textContent = 'Sent to Prince! Thank you, cutiee phiii 💌✨';
+            statusEl.className = 'text-xs sm:text-sm font-semibold mt-3 text-[#2f855a] text-center sm:text-left';
+          } else {
+            statusEl.textContent = 'Could not send right now—feel free to screenshot and send to Prince! 😊';
+            statusEl.className = 'text-xs sm:text-sm font-semibold mt-3 text-[#c94f68] text-center sm:text-left';
+          }
+          statusEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        if (statusEl && triggerAction === 'Final Response Submitted') {
+          statusEl.textContent = 'Network issue—feel free to screenshot and send to Prince! 😊';
+          statusEl.className = 'text-xs sm:text-sm font-semibold mt-3 text-[#c94f68] text-center sm:text-left';
+          statusEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    /* =========================================================
+       1. BACKGROUND FLOATING HEARTS & SPARKLES CANVAS
+       ========================================================= */
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgParticles = [];
+
+    function resizeCanvas(canvas) {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    resizeCanvas(bgCanvas);
+    window.addEventListener('resize', () => {
+      resizeCanvas(bgCanvas);
+      resizeCanvas(confettiCanvas);
+    });
+
+    function createBgParticle(randomY = false) {
+      const isHeart = Math.random() > 0.35;
+      return {
+        x: Math.random() * bgCanvas.width,
+        y: randomY ? Math.random() * bgCanvas.height : bgCanvas.height + 20,
+        size: isHeart ? 10 + Math.random() * 14 : 2 + Math.random() * 4,
+        speedY: 0.35 + Math.random() * 0.75,
+        speedX: (Math.random() - 0.5) * 0.4,
+        opacity: 0.25 + Math.random() * 0.45,
+        type: isHeart ? 'heart' : 'sparkle',
+        color: isHeart
+          ? ['#f48da2', '#e87a90', '#f7b2bf'][Math.floor(Math.random() * 3)]
+          : ['#d4a359', '#f7d996', '#ffffff'][Math.floor(Math.random() * 3)],
+        wobble: Math.random() * Math.PI * 2
+      };
+    }
+
+    for (let i = 0; i < 36; i++) {
+      bgParticles.push(createBgParticle(true));
+    }
+
+    function drawHeart(ctx, x, y, size, color, opacity) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size / 20, size / 20);
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.bezierCurveTo(-12, -6, -18, 6, 0, 18);
+      ctx.bezierCurveTo(18, 6, 12, -6, 0, 6);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = opacity;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      bgParticles.forEach((p, idx) => {
+        p.y -= p.speedY;
+        p.wobble += 0.02;
+        p.x += p.speedX + Math.sin(p.wobble) * 0.25;
+
+        if (p.type === 'heart') {
+          drawHeart(bgCtx, p.x, p.y, p.size, p.color, p.opacity);
+        } else {
+          bgCtx.save();
+          bgCtx.globalAlpha = p.opacity * (0.6 + 0.4 * Math.sin(p.wobble * 2));
+          bgCtx.fillStyle = p.color;
+          bgCtx.beginPath();
+          bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.restore();
+        }
+
+        if (p.y < -30) {
+          bgParticles[idx] = createBgParticle(false);
+        }
+      });
+
+      requestAnimationFrame(animateBg);
+    }
+
+    /* =========================================================
+       2. CONFETTI & HEART EXPLOSION ANIMATION
+       ========================================================= */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    resizeCanvas(confettiCanvas);
+    let confettiPieces = [];
+
+    function launchConfetti(count = 110) {
+      const colors = ['#e87a90', '#f7b2bf', '#d4a359', '#ff9aa2', '#ffdac1', '#c94f68'];
+      const originX = confettiCanvas.width / 2;
+      const originY = confettiCanvas.height * 0.42;
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = 4 + Math.random() * 9;
+        confettiPieces.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity - 4,
+          size: 6 + Math.random() * 9,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          isHeart: Math.random() > 0.55,
+          gravity: 0.18 + Math.random() * 0.08,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.2,
+          opacity: 1
+        });
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      for (let i = confettiPieces.length - 1; i >= 0; i--) {
+        const c = confettiPieces[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += c.gravity;
+        c.vx *= 0.99;
+        c.rotation += c.rotSpeed;
+        c.opacity -= 0.0065;
+
+        if (c.opacity <= 0 || c.y > confettiCanvas.height + 40) {
+          confettiPieces.splice(i, 1);
+          continue;
+        }
+
+        if (c.isHeart) {
+          drawHeart(confettiCtx, c.x, c.y, c.size * 1.3, c.color, c.opacity);
+        } else {
+          confettiCtx.save();
+          confettiCtx.translate(c.x, c.y);
+          confettiCtx.rotate(c.rotation);
+          confettiCtx.globalAlpha = c.opacity;
+          confettiCtx.fillStyle = c.color;
+          confettiCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.65);
+          confettiCtx.restore();
+        }
+      }
+
+      requestAnimationFrame(animateConfetti);
+    }
+
+    /* =========================================================
+       3. OPENING ENVELOPE INTERACTION
+       ========================================================= */
+    const envelope = document.getElementById('envelope');
+    const envelopeTrigger = document.getElementById('envelope-trigger');
+    const openBtn = document.getElementById('open-btn');
+    const heroSection = document.getElementById('hero-section');
+    const apologyContent = document.getElementById('apology-content');
+
+    function openApology() {
+      if (envelope.classList.contains('open')) return;
+      envelope.classList.add('open');
+      launchConfetti(45);
+
+      setTimeout(() => {
+        heroSection.classList.add('hidden');
+        apologyContent.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 950);
+    }
+
+    envelopeTrigger.addEventListener('click', openApology);
+    openBtn.addEventListener('click', openApology);
+
+    /* =========================================================
+       4. 3D FLIP CARDS INTERACTION
+       ========================================================= */
+    document.querySelectorAll('.flip-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        card.classList.toggle('flipped');
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          card.classList.toggle('flipped');
+        }
+      });
+    });
+
+    /* =========================================================
+       5. PLAYFUL FORGIVENESS PROMPT ("YES" vs FLYING "NO")
+       ========================================================= */
+    const yesBtn = document.getElementById('yes-btn');
+    const noBtn = document.getElementById('no-btn');
+    const pleadSubtitle = document.getElementById('plead-subtitle');
+    const forgivenessSection = document.getElementById('forgiveness-section');
+    const celebrationSection = document.getElementById('celebration-section');
+    const replayBtn = document.getElementById('replay-confetti-btn');
+    const virtualHugBtn = document.getElementById('virtual-hug-btn');
+    const hugStage = document.getElementById('hug-stage');
+
+    const pleadMessages = [
+      "Nope! 😜",
+      "Catch me! 💨",
+      "Are you sure, Bhavna? 🥺",
+      "Nice try! ✨",
+      "Too slow! 🏃‍♂️",
+      "Please, cutiee phiii? 🙏"
+    ];
+
+    const trailEmojis = ['✨', '💦', '🥺', '💨', '💗', '😅'];
+    let noDodgeCount = 0;
+
+    function spawnEmojiTrail(x, y) {
+      for (let i = 0; i < 3; i++) {
+        const el = document.createElement('span');
+        el.className = 'emoji-trail';
+        el.textContent = trailEmojis[Math.floor(Math.random() * trailEmojis.length)];
+        el.style.left = `${x + (Math.random() - 0.5) * 40}px`;
+        el.style.top = `${y + (Math.random() - 0.5) * 28}px`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 900);
+      }
+    }
+
+    function flyNoButton(e) {
+      if (e) e.preventDefault();
+      noDodgeCount++;
+
+      // Leave an emoji trail at its current position before zooming away
+      const rect = noBtn.getBoundingClientRect();
+      spawnEmojiTrail(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      // Update text playfully
+      const msgIndex = (noDodgeCount - 1) % pleadMessages.length;
+      noBtn.textContent = pleadMessages[msgIndex];
+      pleadSubtitle.textContent = "Hehe, that button doesn't want to be clicked! 💗";
+
+      // Switch to fixed positioning so it can fly safely around the whole viewport
+      noBtn.classList.add('flying');
+      const padding = 24;
+      const maxX = Math.max(padding, window.innerWidth - rect.width - padding);
+      const maxY = Math.max(padding, window.innerHeight - rect.height - padding);
+      const targetX = padding + Math.random() * (maxX - padding);
+      const targetY = padding + Math.random() * (maxY - padding);
+      const wobbleRot = (Math.random() - 0.5) * 32;
+      const noScale = Math.max(0.76, 1 - noDodgeCount * 0.03);
+
+      noBtn.style.left = `${targetX}px`;
+      noBtn.style.top = `${targetY}px`;
+      noBtn.style.transform = `rotate(${wobbleRot}deg) scale(${noScale})`;
+
+      // Grow "Yes, I forgive you!" button warmer & more prominent
+      const yesScale = Math.min(1.45, 1 + noDodgeCount * 0.09);
+      yesBtn.style.transform = `scale(${yesScale})`;
+    }
+
+    // Works on both desktop hover/click and mobile touch
+    noBtn.addEventListener('mouseenter', flyNoButton);
+    noBtn.addEventListener('click', flyNoButton);
+    noBtn.addEventListener('touchstart', flyNoButton, { passive: false });
+
+    function triggerHugAnimation() {
+      // Restart CSS hug animation cleanly
+      hugStage.classList.remove('is-hugging');
+      void hugStage.offsetWidth;
+      hugStage.classList.add('is-hugging');
+
+      // Spawn rising floating hearts around the hugging bears
+      const heartChoices = ['❤️', '💖', '💕', '🥰', '💗', '✨'];
+      for (let i = 0; i < 12; i++) {
+        setTimeout(() => {
+          const heart = document.createElement('span');
+          heart.className = 'hug-float-heart';
+          heart.textContent = heartChoices[Math.floor(Math.random() * heartChoices.length)];
+          heart.style.left = `${20 + Math.random() * 60}%`;
+          heart.style.bottom = `${30 + Math.random() * 35}%`;
+          heart.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 80}px`);
+          hugStage.appendChild(heart);
+          setTimeout(() => heart.remove(), 2500);
+        }, i * 140);
+      }
+
+      launchConfetti(90);
+    }
+
+    yesBtn.addEventListener('click', () => {
+      hasForgiven = true;
+      // Keep the flying "Nope" button visible on screen playfully
+      forgivenessSection.classList.add('hidden');
+      celebrationSection.classList.remove('hidden');
+      triggerHugAnimation();
+      setTimeout(() => launchConfetti(85), 500);
+      celebrationSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      sendEmailNotification('Clicked Yes, I forgive you!');
+    });
+
+    if (virtualHugBtn) {
+      virtualHugBtn.addEventListener('click', triggerHugAnimation);
+    }
+    if (replayBtn) {
+      replayBtn.addEventListener('click', () => {
+        launchConfetti(130);
+      });
+    }
+
+    /* =========================================================
+       6. LEVELS OF FORGIVENESS SELECTOR & EMAIL SUBMIT
+       ========================================================= */
+    const selectedLevelText = document.getElementById('selected-level-text');
+    const sendResponseBtn = document.getElementById('send-response-btn');
+
+    document.querySelectorAll('[data-level]').forEach((card) => {
+      card.addEventListener('click', () => {
+        // Clear previous selection highlight
+        document.querySelectorAll('[data-level]').forEach((c) => {
+          c.classList.remove('claimed');
+          const b = c.querySelector('.coupon-badge');
+          b.textContent = 'Select Level';
+          b.classList.remove('bg-[#d14d69]', 'text-white');
+          b.classList.add('bg-[#ffe4e8]', 'text-[#c94f68]');
+        });
+
+        // Highlight newly chosen level
+        card.classList.add('claimed');
+        const badge = card.querySelector('.coupon-badge');
+        badge.textContent = 'Selected! ✓';
+        badge.classList.remove('bg-[#ffe4e8]', 'text-[#c94f68]');
+        badge.classList.add('bg-[#d14d69]', 'text-white');
+
+        selectedForgivenessLevel = card.getAttribute('data-level');
+        if (selectedLevelText) {
+          selectedLevelText.innerHTML = `Selected: <span class="text-[#c94f68] font-bold">${selectedForgivenessLevel}</span>`;
+        }
+        launchConfetti(40);
+      });
+    });
+
+    if (sendResponseBtn) {
+      sendResponseBtn.addEventListener('click', () => {
+        const noteInput = document.getElementById('bhavna-note');
+        const statusEl = document.getElementById('email-status');
+        const noteText = noteInput ? noteInput.value.trim() : '';
+
+        if (selectedForgivenessLevel === 'Not selected yet') {
+          if (statusEl) {
+            statusEl.textContent = 'Please pick a Level of Forgiveness above first, cutiee phiii! 🥺✨';
+            statusEl.className = 'text-xs sm:text-sm font-semibold mt-3 text-[#c94f68] text-center sm:text-left';
+            statusEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (!noteText) {
+          if (statusEl) {
+            statusEl.textContent = 'Please write a quick note for Prince first, cutiee phiii! 🥺💌';
+            statusEl.className = 'text-xs sm:text-sm font-semibold mt-3 text-[#c94f68] text-center sm:text-left';
+            statusEl.classList.remove('hidden');
+          }
+          if (noteInput) {
+            noteInput.focus();
+            noteInput.classList.add('ring-2', 'ring-[#d14d69]');
+            setTimeout(() => noteInput.classList.remove('ring-2', 'ring-[#d14d69]'), 2000);
+          }
+          return;
+        }
+
+        sendEmailNotification('Final Response Submitted');
+        launchConfetti(60);
+      });
+    }
+
+    /* =========================================================
+       7. HIDDEN MEMORY CARDS POPUP LIGHTBOX
+       ========================================================= */
+    const memoryModal = document.getElementById('memory-modal');
+    const memoryModalImg = document.getElementById('memory-modal-img');
+    const memoryModalCaption = document.getElementById('memory-modal-caption');
+    const memoryModalClose = document.getElementById('memory-modal-close');
+
+    function openMemoryModal(src, fallback, caption) {
+      if (!memoryModal || !memoryModalImg || !memoryModalCaption) return;
+      memoryModalImg.onerror = () => {
+        memoryModalImg.onerror = null;
+        memoryModalImg.src = fallback;
+      };
+      memoryModalImg.src = src;
+      memoryModalImg.alt = caption;
+      memoryModalCaption.textContent = caption;
+      memoryModal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      launchConfetti(30);
+    }
+
+    function closeMemoryModal() {
+      if (!memoryModal) return;
+      memoryModal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.memory-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        card.classList.add('revealed');
+        const thumbImg = card.querySelector('.memory-thumb');
+        const activeSrc = thumbImg && thumbImg.getAttribute('src')
+          ? thumbImg.getAttribute('src')
+          : card.getAttribute('data-src');
+        openMemoryModal(
+          activeSrc,
+          card.getAttribute('data-fallback'),
+          card.getAttribute('data-caption')
+        );
+      });
+    });
+
+    if (memoryModalClose) {
+      memoryModalClose.addEventListener('click', closeMemoryModal);
+    }
+    if (memoryModal) {
+      memoryModal.addEventListener('click', (e) => {
+        if (e.target === memoryModal) closeMemoryModal();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && memoryModal?.classList.contains('active')) {
+        closeMemoryModal();
+      }
+    });
+
+    // Start animations on load
+    window.onload = function () {
+      animateBg();
+      animateConfetti();
+    };
+  </script>
+</body>
+</html>
