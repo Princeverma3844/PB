@@ -428,6 +428,98 @@
         transform: translateY(-95px) translateX(var(--drift-x, 15px)) scale(1.25);
       }
     }
+
+    /* =========================================================
+       HIDDEN MEMORY CARDS & POPUP LIGHTBOX ANIMATION
+       ========================================================= */
+    .memory-card {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+
+    .memory-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 14px 30px rgba(201, 79, 104, 0.2);
+    }
+
+    .memory-card:active {
+      transform: scale(0.97);
+    }
+
+    .memory-card .memory-cover {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .memory-card.revealed .memory-cover {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.08);
+    }
+
+    .memory-card .memory-thumb {
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .memory-card.revealed .memory-thumb {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .memory-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 36, 40, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .memory-modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .memory-modal-content {
+      background: #fffdfb;
+      border: 2px solid rgba(232, 122, 144, 0.4);
+      border-radius: 24px;
+      padding: 1rem 1rem 1.25rem;
+      max-width: min(92vw, 720px);
+      max-height: 92vh;
+      width: 100%;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+      transform: scale(0.65) translateY(30px);
+      opacity: 0;
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .memory-modal-overlay.active .memory-modal-content {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .memory-modal-img {
+      width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      border-radius: 16px;
+      background: #fff5f7;
+    }
   </style>
 </head>
 <body class="relative">
@@ -551,61 +643,93 @@
             Our Memories 📸
           </h2>
           <p class="text-sm sm:text-base text-[#7d6166] mb-8">
-            A few of my favorite moments with you, cutiee phiii
+            Tap any mystery card below to pop open a memory, cutiee phiii ✨
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <!-- Photo 1 -->
-            <figure class="bg-white p-3 rounded-2xl shadow-md border border-[#f5d5dc] hover:-translate-y-1 transition-transform">
+            <!-- Memory 1 (Hidden behind emojis until clicked) -->
+            <button
+              type="button"
+              class="memory-card bg-gradient-to-br from-[#fff5f7] to-[#ffe4e8] rounded-2xl shadow-md border-2 border-dashed border-[#f0b4c1] h-52 flex flex-col items-center justify-center text-center"
+              data-src="First_Date.jpeg"
+              data-fallback="https://placehold.co/800x600/ffe4e8/c94f68?text=First_Date.jpeg"
+              data-caption="First Date ✨"
+            >
               <img
                 src="First_Date.jpeg"
-                onerror="this.src='https://placehold.co/600x450/ffe4e8/c94f68?text=First_Date.jpeg'"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x600/ffe4e8/c94f68?text=First_Date.jpeg';"
                 alt="First Date"
-                class="w-full h-56 object-cover rounded-xl"
+                class="memory-thumb absolute inset-0 w-full h-full object-cover"
               />
-              <figcaption class="text-xs sm:text-sm text-[#7d6166] font-medium mt-3">
-                First Date ✨
-              </figcaption>
-            </figure>
+              <div class="memory-cover relative z-10 p-6 flex flex-col items-center justify-center">
+                <span class="text-5xl mb-3 float-anim">✨💖✨</span>
+                <span class="font-serif-title text-lg font-bold text-[#c94f68]">First Date</span>
+                <span class="text-xs text-[#7d6166] font-medium mt-1">Tap to open photo 👀</span>
+              </div>
+            </button>
 
-            <!-- Photo 2 -->
-            <figure class="bg-white p-3 rounded-2xl shadow-md border border-[#f5d5dc] hover:-translate-y-1 transition-transform">
+            <!-- Memory 2 (Hidden behind emojis until clicked) -->
+            <button
+              type="button"
+              class="memory-card bg-gradient-to-br from-[#fff7f4] to-[#ffe8ec] rounded-2xl shadow-md border-2 border-dashed border-[#f0b4c1] h-52 flex flex-col items-center justify-center text-center"
+              data-src="Lunch_Date.jpeg"
+              data-fallback="https://placehold.co/800x600/fff0f3/c94f68?text=Lunch_Date.jpeg"
+              data-caption="Lunch Date 💗"
+            >
               <img
                 src="Lunch_Date.jpeg"
-                onerror="this.src='https://placehold.co/600x450/fff0f3/c94f68?text=Lunch_Date.jpeg'"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x600/fff0f3/c94f68?text=Lunch_Date.jpeg';"
                 alt="Lunch Date"
-                class="w-full h-56 object-cover rounded-xl"
+                class="memory-thumb absolute inset-0 w-full h-full object-cover"
               />
-              <figcaption class="text-xs sm:text-sm text-[#7d6166] font-medium mt-3">
-                Lunch Date 💗
-              </figcaption>
-            </figure>
+              <div class="memory-cover relative z-10 p-6 flex flex-col items-center justify-center">
+                <span class="text-5xl mb-3 float-anim" style="animation-delay: 0.4s;">🍽️💗🥰</span>
+                <span class="font-serif-title text-lg font-bold text-[#c94f68]">Lunch Date</span>
+                <span class="text-xs text-[#7d6166] font-medium mt-1">Tap to open photo 👀</span>
+              </div>
+            </button>
 
-            <!-- Photo 3 -->
-            <figure class="bg-white p-3 rounded-2xl shadow-md border border-[#f5d5dc] hover:-translate-y-1 transition-transform">
+            <!-- Memory 3 (Hidden behind emojis until clicked) -->
+            <button
+              type="button"
+              class="memory-card bg-gradient-to-br from-[#fff0f3] to-[#fce1e7] rounded-2xl shadow-md border-2 border-dashed border-[#f0b4c1] h-52 flex flex-col items-center justify-center text-center"
+              data-src="This_Cuteness.jpeg"
+              data-fallback="https://placehold.co/800x600/ffeef1/c94f68?text=This_Cuteness.jpeg"
+              data-caption="This Cuteness 🌸"
+            >
               <img
                 src="This_Cuteness.jpeg"
-                onerror="this.src='https://placehold.co/600x450/ffeef1/c94f68?text=This_Cuteness.jpeg'"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x600/ffeef1/c94f68?text=This_Cuteness.jpeg';"
                 alt="This Cuteness"
-                class="w-full h-56 object-cover rounded-xl"
+                class="memory-thumb absolute inset-0 w-full h-full object-cover"
               />
-              <figcaption class="text-xs sm:text-sm text-[#7d6166] font-medium mt-3">
-                This Cuteness 🌸
-              </figcaption>
-            </figure>
+              <div class="memory-cover relative z-10 p-6 flex flex-col items-center justify-center">
+                <span class="text-5xl mb-3 float-anim" style="animation-delay: 0.8s;">🌸🎳💫</span>
+                <span class="font-serif-title text-lg font-bold text-[#c94f68]">This Cuteness</span>
+                <span class="text-xs text-[#7d6166] font-medium mt-1">Tap to open photo 👀</span>
+              </div>
+            </button>
 
-            <!-- Photo 4 -->
-            <figure class="bg-white p-3 rounded-2xl shadow-md border border-[#f5d5dc] hover:-translate-y-1 transition-transform">
+            <!-- Memory 4 (Hidden behind emojis until clicked) -->
+            <button
+              type="button"
+              class="memory-card bg-gradient-to-br from-[#fffaf5] to-[#ffe6ec] rounded-2xl shadow-md border-2 border-dashed border-[#f0b4c1] h-52 flex flex-col items-center justify-center text-center"
+              data-src="This_smile.jpeg"
+              data-fallback="https://placehold.co/800x600/fce8ec/c94f68?text=This_smile.jpeg"
+              data-caption="This Smile 💫"
+            >
               <img
                 src="This_smile.jpeg"
-                onerror="this.src='https://placehold.co/600x450/fce8ec/c94f68?text=This_smile.jpeg'"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x600/fce8ec/c94f68?text=This_smile.jpeg';"
                 alt="This Smile"
-                class="w-full h-56 object-cover rounded-xl"
+                class="memory-thumb absolute inset-0 w-full h-full object-cover"
               />
-              <figcaption class="text-xs sm:text-sm text-[#7d6166] font-medium mt-3">
-                This Smile 💫
-              </figcaption>
-            </figure>
+              <div class="memory-cover relative z-10 p-6 flex flex-col items-center justify-center">
+                <span class="text-5xl mb-3 float-anim" style="animation-delay: 1.2s;">😊💕✨</span>
+                <span class="font-serif-title text-lg font-bold text-[#c94f68]">This Smile</span>
+                <span class="text-xs text-[#7d6166] font-medium mt-1">Tap to open photo 👀</span>
+              </div>
+            </button>
           </div>
         </div>
       </section>
@@ -835,6 +959,22 @@
       </footer>
     </div>
   </main>
+
+  <!-- Full-Image Memory Popup Modal (Lightbox) -->
+  <div id="memory-modal" class="memory-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="memory-modal-caption">
+    <div class="memory-modal-content">
+      <button
+        id="memory-modal-close"
+        type="button"
+        aria-label="Close photo"
+        class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-[#d14d69] text-white font-bold text-lg shadow-lg flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
+      >
+        ✕
+      </button>
+      <img id="memory-modal-img" src="" alt="Memory" class="memory-modal-img" />
+      <p id="memory-modal-caption" class="font-serif-title text-lg sm:text-xl font-bold text-[#c94f68] mt-3 text-center"></p>
+    </div>
+  </div>
 
   <script>
     // FormSubmit email endpoint configured for Prince
@@ -1251,6 +1391,63 @@
         launchConfetti(60);
       });
     }
+
+    /* =========================================================
+       7. HIDDEN MEMORY CARDS POPUP LIGHTBOX
+       ========================================================= */
+    const memoryModal = document.getElementById('memory-modal');
+    const memoryModalImg = document.getElementById('memory-modal-img');
+    const memoryModalCaption = document.getElementById('memory-modal-caption');
+    const memoryModalClose = document.getElementById('memory-modal-close');
+
+    function openMemoryModal(src, fallback, caption) {
+      if (!memoryModal || !memoryModalImg || !memoryModalCaption) return;
+      memoryModalImg.onerror = () => {
+        memoryModalImg.onerror = null;
+        memoryModalImg.src = fallback;
+      };
+      memoryModalImg.src = src;
+      memoryModalImg.alt = caption;
+      memoryModalCaption.textContent = caption;
+      memoryModal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      launchConfetti(30);
+    }
+
+    function closeMemoryModal() {
+      if (!memoryModal) return;
+      memoryModal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.memory-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        card.classList.add('revealed');
+        const thumbImg = card.querySelector('.memory-thumb');
+        const activeSrc = thumbImg && thumbImg.getAttribute('src')
+          ? thumbImg.getAttribute('src')
+          : card.getAttribute('data-src');
+        openMemoryModal(
+          activeSrc,
+          card.getAttribute('data-fallback'),
+          card.getAttribute('data-caption')
+        );
+      });
+    });
+
+    if (memoryModalClose) {
+      memoryModalClose.addEventListener('click', closeMemoryModal);
+    }
+    if (memoryModal) {
+      memoryModal.addEventListener('click', (e) => {
+        if (e.target === memoryModal) closeMemoryModal();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && memoryModal?.classList.contains('active')) {
+        closeMemoryModal();
+      }
+    });
 
     // Start animations on load
     window.onload = function () {
